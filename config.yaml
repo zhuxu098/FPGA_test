@@ -1,0 +1,122 @@
+import yaml
+
+# config.yaml 配置文件示例
+config_template = """
+# FPGA数据接收配置
+network:
+  interfaces:
+    - ip: "10.17.16.12"
+      port: 17200
+      polarization: "X1"
+    - ip: "10.17.16.12"
+      port: 17201
+      polarization: "Y1"
+    - ip: "10.17.16.12"
+      port: 17203
+      polarization: "X2"
+    - ip: "10.17.16.12"
+      port: 17204
+      polarization: "Y2"
+    - ip: "10.17.16.22"
+      port: 17200
+      polarization: "X3"
+    - ip: "10.17.16.22"
+      port: 17201
+      polarization: "Y3"
+    - ip: "10.17.16.22"
+      port: 17202
+      polarization: "X4"
+    - ip: "10.17.16.22"
+      port: 17203
+      polarization: "Y4"
+
+  buffer_size: 8388608  # 8MB socket buffer
+  use_rdma: true
+  rdma_device: "mlx5_0"
+
+# 数据包配置
+packet:
+  header_size: 64  # bytes
+  data_size: 8192  # bytes (8256 - 64)
+  total_size: 8256  # bytes
+  sample_rate: 1024000000  # 1024 MHz
+  bits_per_sample: 16
+  endian: "little"
+  frames_per_second: 250000
+
+# GPU处理配置
+gpu:
+  device_id: 0
+  use_hip: true
+  streams: 4
+  pinned_memory: true
+
+  # FFT配置
+  fft:
+    size: 4096
+    batch_size: 512
+    overlap: 0
+
+  # 积分配置
+  integration:
+    base_time_us: 2  # 基础时间单元 2us
+    accumulation_time_us: 64  # 累加到64us
+    accumulation_factor: 32  # 64/2 = 32
+
+# 存储配置
+storage:
+  output_path: "/data/fpga_output"
+  ssd_path: "/mnt/ssd"
+  file_format: "fits"
+  file_size_gb: 1
+  compression: false
+
+  # FITS文件头配置
+  fits_header:
+    TELESCOP: "Test Observatory"
+    OBSERVER: "Test System"
+    INSTRUME: "FPGA+GPU Pipeline"
+
+# 可视化配置
+visualization:
+  enable: true
+  update_interval: 1.0  # seconds
+  waterfall:
+    time_bins: 1024
+    freq_bins: 2048
+    colormap: "viridis"
+  output_path: "/data/fpga_output/plots"
+
+# 性能监控配置
+monitoring:
+  enable: true
+  log_interval: 5.0  # seconds
+  metrics:
+    - "packet_rate"
+    - "data_rate"
+    - "packet_loss"
+    - "gpu_utilization"
+    - "memory_usage"
+    - "processing_latency"
+
+# 测试模式配置
+test_mode:
+  duration_seconds: 60
+  verify_checksum: true
+  save_raw_data: false
+"""
+
+def create_default_config(filename="config.yaml"):
+    """创建默认配置文件"""
+    with open(filename, 'w') as f:
+        f.write(config_template)
+    print(f"配置文件已创建: {filename}")
+
+def load_config(filename="config.yaml"):
+    """加载配置文件"""
+    with open(filename, 'r') as f:
+        config = yaml.safe_load(f)
+    return config
+
+if __name__ == "__main__":
+    create_default_config()
